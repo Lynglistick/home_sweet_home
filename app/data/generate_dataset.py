@@ -1,6 +1,5 @@
 """Generate a reproducible synthetic apartment-listings CSV for coursework."""
 
-from pathlib import Path
 
 import numpy as np
 import pandas as pd

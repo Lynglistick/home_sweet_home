@@ -1,4 +1,4 @@
-# Дополнение к home_sweet_home: ЛР 7 и ЛР 8
+[# Дополнение к home_sweet_home: ЛР 7 и ЛР 8
 
 ## 1. Что добавлено
 
@@ -87,3 +87,4 @@ python -m pytest tests_frontend/ -v
 - Запустить Streamlit и провести хотя бы один настоящий HTTP-запрос к backend с обученным артефактом.
 - Проверить доступ, 429, fallback/ошибку соединения, историю и CSV.
 - Заполнить `docs/lab7_test_results.md` и `docs/lab8_test_results.md`, приложить безопасные скриншоты.
+](https://github.com/Lynglistick/home_sweet_home)

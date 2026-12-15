@@ -262,3 +262,7 @@ mlflow ui
 - ЛР 4: `docs/lab4_report.md`, `app/data/`, `dvc.yaml`, `params.yaml`.
 - ЛР 5: `docs/lab5_report.md`, `Dockerfile`, `.dockerignore`, `tests/test_container.py`.
 - ЛР 6: `docs/lab6_report.md`, `.github/workflows/`, `MODEL_CARD.md`, `app/core/logger.py`, `tests/test_resilience.py`.
+
+## ЛР 7 и ЛР 8
+
+Подробная инструкция по запуску защищённого API и Streamlit UI: `README_LR7_LR8.md`. Отчёты и протоколы: `docs/lab7_report.md`, `docs/lab8_report.md`, `docs/lab7_test_results.md`, `docs/lab8_test_results.md`.

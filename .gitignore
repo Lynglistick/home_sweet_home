@@ -19,3 +19,6 @@ data/processed/*.parquet
 data/processed/*.json
 !data/processed/validation_report.json
 !data/processed/training_metrics.json
+
+# Local Streamlit credentials
+frontend/.streamlit/secrets.toml

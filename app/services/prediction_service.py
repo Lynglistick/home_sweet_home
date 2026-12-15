@@ -1,3 +1,7 @@
+"""Business service joining model inference, fallback and response metadata."""
+
+from datetime import datetime, timezone
+import math
 from time import perf_counter
 from uuid import uuid4
 
@@ -22,18 +26,23 @@ class PredictionService:
 
     @staticmethod
     def _fallback_estimate(request: PredictionRequest) -> float:
-        # Прозрачная грубая эвристика; не является рыночной оценкой.
+        # Прозрачная учебная эвристика; она не является рыночной оценкой.
         return max(request.area_total * FALLBACK_PRICE_PER_SQM, 1.0)
 
-    def predict(self, request: PredictionRequest, trace_id: str | None = None) -> PredictionResponse:
+    def predict(
+        self,
+        request: PredictionRequest,
+        trace_id: str | None = None,
+    ) -> PredictionResponse:
         started_at = perf_counter()
         correlation_id = trace_id or str(uuid4())
         source = "model"
         failure_reason = None
-
         try:
-            price = self.inference.predict_price(request.model_dump())
-        except Exception as exc:  # Fail-safe: degraded prediction is explicitly labelled.
+            price = float(self.inference.predict_price(request.model_dump()))
+            if not math.isfinite(price) or price <= 0:
+                raise ValueError("Модель вернула некорректную стоимость")
+        except Exception as exc:  # Fail-safe is explicit in source and manual_review_required.
             source = "fallback_rule"
             failure_reason = type(exc).__name__
             price = self._fallback_estimate(request)
@@ -43,14 +52,14 @@ class PredictionService:
         response = PredictionResponse(
             request_id=correlation_id,
             trace_id=correlation_id,
-            predicted_price=round(float(price), 2),
+            predicted_price=round(price, 2),
             currency=CURRENCY,
             model_version=self.model_version,
             source=source,
             latency_ms=latency_ms,
             manual_review_required=manual_review,
+            timestamp_utc=datetime.now(timezone.utc),
         )
-
         extra_data = {
             "trace_id": correlation_id,
             "model_version": self.model_version,

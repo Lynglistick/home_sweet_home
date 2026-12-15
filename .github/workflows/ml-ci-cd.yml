@@ -29,10 +29,14 @@ jobs:
         run: dvc repro
 
       - name: Lint Python sources
-        run: ruff check app tests
+        run: ruff check app tests frontend tests_frontend
 
       - name: Run unit, API and contract tests
         run: python -m pytest tests/ -v
+      - name: Install frontend dependencies
+        run: python -m pip install -r frontend/requirements.txt
+      - name: Run frontend tests
+        run: python -m pytest tests_frontend/ -v
 
       - name: Build versioned Docker image
         run: docker build -t apartment-price-predictor:v1.4.0 -t apartment-price-predictor:${{ github.sha }} .

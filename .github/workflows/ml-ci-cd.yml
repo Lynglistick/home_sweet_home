@@ -109,6 +109,47 @@ jobs:
               print("In-container prediction status:", error.code)
               print("Response:", error.read().decode())
           PY
+          echo "Checking prediction from GitHub runner..."
+
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          token = os.environ["APP_DEMO_TOKEN"].strip()
+
+          payload = {
+              "area_total": 56.5,
+              "rooms": 2,
+              "floor": 5,
+              "floors_total": 12,
+              "kitchen_area": 9.2,
+              "metro_minutes": 8,
+              "building_year": 2008,
+              "district": "central",
+          }
+
+          request = urllib.request.Request(
+              "http://127.0.0.1:8000/predict",
+              data=json.dumps(payload).encode(),
+              headers={
+                  "Content-Type": "application/json",
+                  "Authorization": f"Bearer {token}",
+              },
+              method="POST",
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=10) as response:
+                  print("Runner urllib prediction status:", response.status)
+          except urllib.error.HTTPError as error:
+              print("Runner urllib prediction status:", error.code)
+              print("Response:", error.read().decode())
+              raise SystemExit(1)
+          PY
+
+          python -m pytest tests/test_container.py -v
           python -m pytest tests/test_container.py -v
 
       - name: Print container logs on failure

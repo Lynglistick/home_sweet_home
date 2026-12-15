@@ -71,6 +71,44 @@ jobs:
             fi
             sleep 2
           done
+          echo "Checking authenticated prediction from inside container..."
+
+          docker exec -i apartment-price-smoke python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          payload = {
+              "area_total": 56.5,
+              "rooms": 2,
+              "floor": 5,
+              "floors_total": 12,
+              "kitchen_area": 9.2,
+              "metro_minutes": 8,
+              "building_year": 2008,
+              "district": "central",
+          }
+
+          token = os.environ["APP_DEMO_TOKEN"]
+
+          request = urllib.request.Request(
+              "http://127.0.0.1:8000/predict",
+              data=json.dumps(payload).encode(),
+              headers={
+                  "Content-Type": "application/json",
+                  "Authorization": f"Bearer {token}",
+              },
+              method="POST",
+          )
+
+          try:
+              with urllib.request.urlopen(request, timeout=10) as response:
+                  print("In-container prediction status:", response.status)
+          except urllib.error.HTTPError as error:
+              print("In-container prediction status:", error.code)
+              print("Response:", error.read().decode())
+          PY
           python -m pytest tests/test_container.py -v
 
       - name: Print container logs on failure

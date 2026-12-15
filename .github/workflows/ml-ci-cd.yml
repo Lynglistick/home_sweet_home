@@ -62,7 +62,9 @@ jobs:
       - name: Wait for readiness and run container smoke tests
         env:
           RUN_CONTAINER_TESTS: "1"
+          APARTMENT_API_URL: "http://127.0.0.1:8000"
         run: |
+          echo "Smoke test target: $APARTMENT_API_URL"
           for attempt in $(seq 1 20); do
             if curl --silent --fail http://localhost:8000/health; then
               break

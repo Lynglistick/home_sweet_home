@@ -1,28 +1,39 @@
 import pytest
 from fastapi.testclient import TestClient
-from sklearn.dummy import DummyRegressor
+
 import numpy as np
 
 from app.api.schemas import PredictionRequest
 from app.services.prediction_service import PredictionService
-from app.api.routes import set_prediction_service
+
 from app.main import app
 
 
 @pytest.fixture
 def service():
-    # Локальная простая модель для тестов; тесты не зависят от файла обученной модели.
-    model = DummyRegressor(strategy="constant", constant=8_500_000)
-    model.fit(np.array([[1], [2]]), np.array([8_500_000, 8_500_000]))
+    # Тестовая модель, возвращающая фиксированную цену.
     class CompatibleModel:
         def predict(self, frame):
-            return np.array([8_500_000.0])
-    return PredictionService(CompatibleModel(), "test-1.0")
+            return np.array([8_500_000.0] * len(frame))
+
+    # Тестовый препроцессор.
+    class CompatiblePreprocessor:
+        def transform(self, frame):
+            return np.zeros((len(frame), 1))
+
+        def get_feature_names_out(self):
+            return np.array(["dummy_feature"])
+
+    return PredictionService(
+        CompatibleModel(),
+        CompatiblePreprocessor(),
+        "test-1.0",
+    )
 
 
 @pytest.fixture
 def client(service):
-    set_prediction_service(service)
+    app.state.prediction_service = service
     return TestClient(app)
 
 
@@ -71,7 +82,7 @@ def test_kitchen_cannot_exceed_total_area():
 
 
 def test_missing_model_returns_controlled_error():
-    set_prediction_service(None)
+    app.state.prediction_service = None
     client = TestClient(app)
     response = client.post("/api/v1/predict", json=valid_payload())
     assert response.status_code == 503

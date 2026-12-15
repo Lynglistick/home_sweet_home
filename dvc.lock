@@ -1,0 +1,3 @@
+# DVC writes stage hashes and output checksums after the first successful `dvc repro`.
+schema: '2.0'
+stages: {}

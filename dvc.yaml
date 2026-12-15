@@ -1,0 +1,35 @@
+stages:
+  prepare_data:
+    cmd: python -m app.data.pipeline
+    deps:
+      - app/data/pipeline.py
+      - app/data/contracts.py
+      - data/raw/apartments.csv
+    params:
+      - params.yaml:
+          - data.train_share
+    outs:
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - artifacts/preprocessor.joblib
+    metrics:
+      - data/processed/validation_report.json:
+          cache: false
+
+  train_model:
+    cmd: python -m app.ml.train
+    deps:
+      - app/ml/train.py
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - artifacts/preprocessor.joblib
+    params:
+      - params.yaml:
+          - model.n_estimators
+          - model.min_samples_leaf
+          - model.random_state
+    outs:
+      - models/apartment_price_model.joblib
+    metrics:
+      - data/processed/training_metrics.json:
+          cache: false

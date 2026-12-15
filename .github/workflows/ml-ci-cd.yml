@@ -42,11 +42,17 @@ jobs:
         run: docker build -t apartment-price-predictor:v1.4.0 -t apartment-price-predictor:${{ github.sha }} .
 
       - name: Start container
-        run: docker run -d -p 8000:8000 --name apartment-price-smoke apartment-price-predictor:${{ github.sha }}
+        run: |
+          docker run -d -p 8000:8000 \
+            --name apartment-price-smoke \
+            -e APP_DEMO_TOKEN=ci-smoke-test-token \
+            -e APP_DEMO_CAN_PREDICT=true \
+            apartment-price-predictor:${{ github.sha }}
 
       - name: Wait for readiness and run container smoke tests
         env:
           RUN_CONTAINER_TESTS: "1"
+          APP_DEMO_TOKEN: "ci-smoke-test-token"
         run: |
           for attempt in $(seq 1 20); do
             if curl --silent --fail http://localhost:8000/health; then

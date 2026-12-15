@@ -22,6 +22,9 @@ def test_container_health():
 
 
 def test_container_predict():
+    token = os.getenv("APP_DEMO_TOKEN", "").strip()
+    assert token, "APP_DEMO_TOKEN must be set for container smoke tests"
+
     payload = {
         "area_total": 56.5,
         "rooms": 2,
@@ -32,8 +35,20 @@ def test_container_predict():
         "building_year": 2008,
         "district": "central",
     }
-    response = requests.post(f"{BASE_URL}/predict", json=payload, timeout=10)
+
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/predict",
+        json=payload,
+        headers=headers,
+        timeout=10,
+    )
+
     assert response.status_code == 200
+
     body = response.json()
     assert body["predicted_price"] > 0
     assert body["source"] in {"model", "fallback_rule"}

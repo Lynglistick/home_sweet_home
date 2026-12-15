@@ -44,19 +44,21 @@ jobs:
       - name: Build versioned Docker image
         run: docker build -t apartment-price-predictor:v1.4.0 -t apartment-price-predictor:${{ github.sha }} .
 
-     - name: Start container
+      - name: Start container
         run: |
           docker run -d -p 8000:8000 \
             --name apartment-price-smoke \
             -e APP_DEMO_TOKEN \
             -e APP_DEMO_CAN_PREDICT \
             apartment-price-predictor:${{ github.sha }}
+
       - name: Verify container token configuration
         run: |
           docker exec \
             -e EXPECTED_APP_DEMO_TOKEN="$APP_DEMO_TOKEN" \
             apartment-price-smoke \
             python -c 'import os,secrets; actual=os.getenv("APP_DEMO_TOKEN",""); expected=os.getenv("EXPECTED_APP_DEMO_TOKEN",""); ok=secrets.compare_digest(actual,expected); print(f"Container token matches runner: {ok}"); raise SystemExit(0 if ok else 1)'
+
       - name: Wait for readiness and run container smoke tests
         env:
           RUN_CONTAINER_TESTS: "1"

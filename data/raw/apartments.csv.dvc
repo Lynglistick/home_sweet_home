@@ -1,5 +1,5 @@
 outs:
-- md5: ecc34d2d47bb4919b29a8b0f4cf3983a
-  size: 134824
+- md5: 1355278be0dae24461ba04a50e3742cd
+  size: 136825
   hash: md5
   path: apartments.csv

@@ -1,3 +1,71 @@
 # DVC writes stage hashes and output checksums after the first successful `dvc repro`.
 schema: '2.0'
-stages: {}
+stages:
+  prepare_data:
+    cmd: python -m app.data.pipeline
+    deps:
+    - path: app/data/contracts.py
+      hash: md5
+      md5: 960c9a3f05bed7d26726cf08156f2e3f
+      size: 1395
+    - path: app/data/pipeline.py
+      hash: md5
+      md5: e22d70f7edd4c23d8ed0503ce8003ed5
+      size: 4800
+    - path: data/raw/apartments.csv
+      hash: md5
+      md5: 1355278be0dae24461ba04a50e3742cd
+      size: 136825
+    params:
+      params.yaml:
+        data.train_share: 0.8
+    outs:
+    - path: artifacts/preprocessor.joblib
+      hash: md5
+      md5: d01b1e776e9044653c39e25b4e4ae475
+      size: 4160
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 7f21c0f90b34c7be94cd26961f25779c
+      size: 21961
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 1bc62545e1e206c1c5f8f7effc08ec48
+      size: 53134
+    - path: data/processed/validation_report.json
+      hash: md5
+      md5: f5f992d0bdb22f6f9e256e92dd6c3fef
+      size: 239
+  train_model:
+    cmd: python -m app.ml.train
+    deps:
+    - path: app/ml/train.py
+      hash: md5
+      md5: a30a6353ecbfbcd2596ff8846948f661
+      size: 3172
+    - path: artifacts/preprocessor.joblib
+      hash: md5
+      md5: d01b1e776e9044653c39e25b4e4ae475
+      size: 4160
+    - path: data/processed/test.parquet
+      hash: md5
+      md5: 7f21c0f90b34c7be94cd26961f25779c
+      size: 21961
+    - path: data/processed/train.parquet
+      hash: md5
+      md5: 1bc62545e1e206c1c5f8f7effc08ec48
+      size: 53134
+    params:
+      params.yaml:
+        model.min_samples_leaf: 2
+        model.n_estimators: 180
+        model.random_state: 42
+    outs:
+    - path: data/processed/training_metrics.json
+      hash: md5
+      md5: e616300e4284111a6b63d0a2d4fb0200
+      size: 606
+    - path: models/apartment_price_model.joblib
+      hash: md5
+      md5: 95c94866dc1fd54a02e9d31cc667e760
+      size: 11408932

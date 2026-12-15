@@ -56,7 +56,10 @@ def train_model(output_path: Path = MODEL_PATH) -> dict:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "version": MODEL_VERSION}, output_path)
     metrics_path = PROJECT_ROOT / "data" / "processed" / "training_metrics.json"
-    metrics_path.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    metrics_path.write_text(
+    json.dumps(metrics, ensure_ascii=True, indent=2),
+    encoding="utf-8",
+)
 
     mlflow.set_tracking_uri((PROJECT_ROOT / "mlruns").as_uri())
     mlflow.set_experiment("apartment-price-model-training")

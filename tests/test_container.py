@@ -41,26 +41,27 @@ def test_container_predict():
     }
 
     with requests.Session() as session:
-    session.trust_env = False
+        session.trust_env = False
 
-    response = session.post(
-        f"{BASE_URL}/predict",
-        json=payload,
-        headers=headers,
-        timeout=10,
-        allow_redirects=False,
+        response = session.post(
+            f"{BASE_URL}/predict",
+            json=payload,
+            headers=headers,
+            timeout=10,
+            allow_redirects=False,
+        )
+
+    assert response.status_code == 200, (
+        f"Prediction failed: status={response.status_code}, "
+        f"url={response.url}, "
+        f"body={response.text[:500]!r}, "
+        f"authorization_header_present="
+        f"{bool(response.request.headers.get('Authorization'))}"
     )
-
-assert response.status_code == 200, (
-    f"Prediction failed: status={response.status_code}, "
-    f"url={response.url}, "
-    f"body={response.text[:500]!r}, "
-    f"authorization_header_present="
-    f"{bool(response.request.headers.get('Authorization'))}"
-)
 
     body = response.json()
     assert body["predicted_price"] > 0
     assert body["source"] in {"model", "fallback_rule"}
     assert body["model_version"]
     assert body["trace_id"]
+
